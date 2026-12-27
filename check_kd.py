@@ -1,11 +1,4 @@
 import json
-def save_state(state: dict):
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False, indent=2)
-
-
-def calculate_tw_kd(df: pd.DataFrame, n: int = 9) -> pd.DataFrame:
-    """台灣券商標準 KD(9, 3, 3) 計算"""
     df = df.copy()
     low_min = df["Low"].rolling(window=n).min()
     high_max = df["High"].rolling(window=n).max()
@@ -53,7 +46,6 @@ def main():
                 f"前K/D: {prev['K']:.1f}/{prev['D']:.1f} -> 現K/D: {curr['K']:.1f}/{curr['D']:.1f}"
             )
 
-            # 若黃金交叉且該根 K 棒尚未通知過
             if is_golden_cross and state.get(symbol) != bar_time:
                 item_msg = (
                     f"📈 <b>{name} ({symbol})</b>\n"
@@ -64,12 +56,11 @@ def main():
                 state[symbol] = bar_time
                 state_changed = True
 
-            time.sleep(0.3)  # 稍微間隔，避免 Yahoo 請求過快
+            time.sleep(0.3)
 
         except Exception as e:
             print(f"[{symbol} {name}] 發生錯誤: {e}")
 
-    # 合併成一則訊息推播，避免同時多檔觸發時手機一直連響
     if triggered_messages:
         header = (
             f"🚀 <b>台股 60 分 K【KD 黃金交叉】</b>\n"
