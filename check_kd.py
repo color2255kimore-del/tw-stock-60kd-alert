@@ -121,6 +121,17 @@ def main():
     state_changed = False
     triggered_messages = []
 
+    # 每天早上第一次執行時發送「早安報到」通知（一天只發一次）
+    today_str = now_tw.strftime("%Y-%m-%d")
+    if now_tw.hour >= 9 and state.get("last_checkin_date") != today_str:
+        send_telegram(
+            f"☀️ <b>早安！台股 60 分 KD 監控機器人已開工</b>\n"
+            f"📅 {now_tw.strftime('%Y-%m-%d %H:%M')}\n"
+            f"📊 監控清單：共 {len(WATCHLIST)} 檔（有黃金交叉會立即通知）"
+        )
+            state["last_checkin_date"] = today_str
+            state_changed = True
+    
     for symbol, name in WATCHLIST.items():
         try:
             df = yf.Ticker(symbol).history(period="1mo", interval="60m")
