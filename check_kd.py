@@ -129,8 +129,8 @@ def main():
             f"📅 {now_tw.strftime('%Y-%m-%d %H:%M')}\n"
             f"📊 監控清單：共 {len(WATCHLIST)} 檔（有黃金交叉會立即通知）"
         )
-            state["last_checkin_date"] = today_str
-            state_changed = True
+        state["last_checkin_date"] = today_str
+        state_changed = True
     
     for symbol, name in WATCHLIST.items():
         try:
