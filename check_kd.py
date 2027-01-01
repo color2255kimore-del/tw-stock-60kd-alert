@@ -74,12 +74,7 @@ def send_telegram(message: str):
         print(f"[測試模式] 未設定 Secret，訊息內容：\n{message}\n")
         return
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    payload = {
-        "chat_id": CHAT_ID,
-        "text": message,
-        "parse_mode": "HTML",
-        "disable_web_page_preview": True,
-    }
+    payload = {"chat_id": CHAT_ID, "text": message, "parse_mode": "HTML"}
     try:
         res = requests.post(url, json=payload, timeout=15)
         print(f"Telegram 推播狀態: {res.status_code}")
@@ -127,15 +122,7 @@ def main():
     tw_tz = timezone(timedelta(hours=8))
     now_tw = datetime.now(tw_tz)
     print(f"=== 執行時間（台灣時間）: {now_tw.strftime('%Y-%m-%d %H:%M:%S')} ===")
-    send_telegram(
-    '🚀 <b>60 分 K｜KD 黃金交叉（共 2 檔）</b>\n'
-    '🕒 掃描時間：<code>12:55</code>\n'
-    '────────────────\n'
-    '🟢 元大金 (2885.TW)\n'
-    '💰 <b>59.20</b> ｜ K/D <code>27.2/29.8</code> ➔ <b><code>31.5/30.4</code></b>\n\n'
-    '🟡 中信成長高股息 (00934.TW)\n'
-    '💰 <b>26.58</b> ｜ K/D <code>73.6/77.1</code> ➔ <b><code>82.4/78.9</code></b>'
-)
+
     state = load_state()
     state_changed = False
     triggered_messages = []
@@ -172,17 +159,10 @@ def main():
 
             # 若黃金交叉且該根 K 棒尚未通知過
             if is_golden_cross and state.get(symbol) != bar_time:
-                if curr["K"] < 40:
-                    zone = "🟢 低檔"
-                elif curr["K"] < 75:
-                    zone = "🟡 中檔"
-                else:
-                    zone = "🔴 高檔"
-
-                stock_url = f"https://tw.stock.yahoo.com/quote/{symbol}"
                 item_msg = (
-                    f'{zone} <a href="{stock_url}"><b>{name} ({symbol})</b></a>\n'
-                    f"💰 <b>{curr['Close']:.2f}</b> ｜ K/D <code>{prev['K']:.1f}/{prev['D']:.1f}</code> ➔ <b><code>{curr['K']:.1f}/{curr['D']:.1f}</code></b>"
+                    f"📈 <b>{name} ({symbol})</b>\n"
+                    f"   🕒 {bar_time} ｜ 💰 <b>{curr['Close']:.2f}</b>\n"
+                    f"   📊 K/D：{prev['K']:.1f}/{prev['D']:.1f} ➔ <b>{curr['K']:.1f}/{curr['D']:.1f}</b>"
                 )
                 triggered_messages.append(item_msg)
                 state[symbol] = bar_time
@@ -195,9 +175,9 @@ def main():
 
     if triggered_messages:
         header = (
-            f"🚀 <b>60 分 K｜KD 黃金交叉（共 {len(triggered_messages)} 檔）</b>\n"
-            f"🕒 掃描時間：<code>{now_tw.strftime('%H:%M')}</code>\n"
-            f"────────────────\n"
+            f"🚀 <b>台股 60 分 K【KD 黃金交叉】</b>\n"
+            f"共 <b>{len(triggered_messages)}</b> 檔觸發訊號：\n"
+            f"━━━━━━━━━━━━━━\n"
         )
         full_msg = header + "\n\n".join(triggered_messages)
         send_telegram(full_msg)
