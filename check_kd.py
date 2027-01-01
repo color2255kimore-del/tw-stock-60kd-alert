@@ -158,11 +158,11 @@ def main():
             )
 
             if is_golden_cross and state.get(symbol) != bar_time:
-                item_msg = (
-                    f"📈 <b>{name} ({symbol})</b>\n"
-                    f"   🕒 {bar_time} ｜ 💰 <b>{curr['Close']:.2f}</b>\n"
-                    f"   📊 K/D：{prev['K']:.1f}/{prev['D']:.1f} ➔ <b>{curr['K']:.1f}/{curr['D']:.1f}</b>"
-                )
+             stock_url = f"https://tw.stock.yahoo.com/quote/{symbol}"
+             item_msg = (
+                 f'{zone} {name} ({symbol})\n'
+                 f"💰 <b>{curr['Close']:.2f}</b> ｜ K/D <code>{prev['K']:.1f}/{prev['D']:.1f}</code> ➔ <b><code>{curr['K']:.1f}/{curr['D']:.1f}</code></b>"
+             )
                 triggered_messages.append(item_msg)
                 state[symbol] = bar_time
                 state_changed = True
