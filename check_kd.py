@@ -158,11 +158,18 @@ def main():
             )
 
             if is_golden_cross and state.get(symbol) != bar_time:
-             stock_url = f"https://tw.stock.yahoo.com/quote/{symbol}"
-             item_msg = (
-                 f'{zone} {name} ({symbol})\n'
-                 f"💰 <b>{curr['Close']:.2f}</b> ｜ K/D <code>{prev['K']:.1f}/{prev['D']:.1f}</code> ➔ <b><code>{curr['K']:.1f}/{curr['D']:.1f}</code></b>"
-             )
+                if curr["K"] < 40:
+                    zone = "🟢 低檔"
+                elif curr["K"] < 75:
+                    zone = "🟡 中檔"
+                else:
+                    zone = "🔴 高檔"
+
+                stock_url = f"https://tw.stock.yahoo.com/quote/{symbol}"
+                item_msg = (
+                    f'{zone} {name} ({symbol})\n'
+                    f"💰 <b>{curr['Close']:.2f}</b> ｜ K/D <code>{prev['K']:.1f}/{prev['D']:.1f}</code> ➔ <b><code>{curr['K']:.1f}/{curr['D']:.1f}</code></b>"
+                )
                 triggered_messages.append(item_msg)
                 state[symbol] = bar_time
                 state_changed = True
