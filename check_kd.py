@@ -167,7 +167,7 @@ def main():
 
                 stock_url = f"https://tw.stock.yahoo.com/quote/{symbol}"
                 item_msg = (
-                    f'{zone} {name} ({symbol})\n
+                    f'{zone} '{name} ({symbol})''\n'
                     f"💰 <b>{curr['Close']:.2f}</b> ｜ K/D <code>{prev['K']:.1f}/{prev['D']:.1f}</code> ➔ <b><code>{curr['K']:.1f}/{curr['D']:.1f}</code></b>"
                 )
                 triggered_messages.append(item_msg)
