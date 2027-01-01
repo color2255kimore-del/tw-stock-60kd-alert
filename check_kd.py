@@ -6,9 +6,9 @@ import pandas as pd
 import requests
 import yfinance as yf
 
-# ================= 監控清單設定區（共 40 檔） =================
+# ================= 監控清單設定區（共 44 檔） =================
 WATCHLIST = {
-    # 半導體 / 電子 / AI / 電信 / 資安
+    # 半導體 / 電子 / AI / 電信 / 資安（13 檔）
     "2330.TW": "台積電",
     "2454.TW": "聯發科",
     "2308.TW": "台達電",
@@ -23,7 +23,7 @@ WATCHLIST = {
     "3711.TW": "日月光投控",
     "2327.TW": "國巨",
 
-    # 台股與海外 ETF
+    # 台股與海外 ETF（18 檔）
     "0050.TW": "元大台灣50",
     "0056.TW": "元大高股息",
     "00927.TW": "群益半導體收益",
@@ -43,13 +43,13 @@ WATCHLIST = {
     "00757.TW": "統一FANG+",
     "00662.TW": "富邦NASDAQ",
 
-    # 主動
+    # 主動式 ETF（4 檔）
     "00981A.TW": "主動統一台股增長",
     "00992A.TW": "主動群益科技創新",
     "00991A.TW": "主動復華未來50",
     "00985A.TW": "主動野村台灣50",
-    
-    # 金融股
+
+    # 金融股（9 檔）
     "2881.TW": "富邦金",
     "2882.TW": "國泰金",
     "2885.TW": "元大金",
@@ -74,7 +74,12 @@ def send_telegram(message: str):
         print(f"[測試模式] 未設定 Secret，訊息內容：\n{message}\n")
         return
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    payload = {"chat_id": CHAT_ID, "text": message, "parse_mode": "HTML"}
+    payload = {
+        "chat_id": CHAT_ID,
+        "text": message,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
     try:
         res = requests.post(url, json=payload, timeout=15)
         print(f"Telegram 推播狀態: {res.status_code}")
@@ -137,7 +142,7 @@ def main():
         )
         state["last_checkin_date"] = today_str
         state_changed = True
-    
+
     for symbol, name in WATCHLIST.items():
         try:
             df = yf.Ticker(symbol).history(period="1mo", interval="60m")
@@ -157,6 +162,7 @@ def main():
                 f"前K/D: {prev['K']:.1f}/{prev['D']:.1f} -> 現K/D: {curr['K']:.1f}/{curr['D']:.1f}"
             )
 
+            # 若黃金交叉且該根 K 棒尚未通知過
             if is_golden_cross and state.get(symbol) != bar_time:
                 if curr["K"] < 40:
                     zone = "🟢 低檔"
@@ -167,7 +173,7 @@ def main():
 
                 stock_url = f"https://tw.stock.yahoo.com/quote/{symbol}"
                 item_msg = (
-                    f'{zone} '{name} ({symbol})''\n'
+                    f'{zone} <a href="{stock_url}"><b>{name} ({symbol})</b></a>\n'
                     f"💰 <b>{curr['Close']:.2f}</b> ｜ K/D <code>{prev['K']:.1f}/{prev['D']:.1f}</code> ➔ <b><code>{curr['K']:.1f}/{curr['D']:.1f}</code></b>"
                 )
                 triggered_messages.append(item_msg)
@@ -181,9 +187,9 @@ def main():
 
     if triggered_messages:
         header = (
-            f"🚀 <b>台股 60 分 K【KD 黃金交叉】</b>\n"
-            f"共 <b>{len(triggered_messages)}</b> 檔觸發訊號：\n"
-            f"━━━━━━━━━━━━━━\n"
+            f"🚀 <b>60 分 K｜KD 黃金交叉（共 {len(triggered_messages)} 檔）</b>\n"
+            f"🕒 掃描時間：<code>{now_tw.strftime('%H:%M')}</code>\n"
+            f"────────────────\n"
         )
         full_msg = header + "\n\n".join(triggered_messages)
         send_telegram(full_msg)
