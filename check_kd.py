@@ -127,7 +127,15 @@ def main():
     tw_tz = timezone(timedelta(hours=8))
     now_tw = datetime.now(tw_tz)
     print(f"=== 執行時間（台灣時間）: {now_tw.strftime('%Y-%m-%d %H:%M:%S')} ===")
-
+    send_telegram(
+    '🚀 <b>60 分 K｜KD 黃金交叉（共 2 檔）</b>\n'
+    '🕒 掃描時間：<code>12:55</code>\n'
+    '────────────────\n'
+    '🟢 元大金 (2885.TW)\n'
+    '💰 <b>59.20</b> ｜ K/D <code>27.2/29.8</code> ➔ <b><code>31.5/30.4</code></b>\n\n'
+    '🟡 中信成長高股息 (00934.TW)\n'
+    '💰 <b>26.58</b> ｜ K/D <code>73.6/77.1</code> ➔ <b><code>82.4/78.9</code></b>'
+)
     state = load_state()
     state_changed = False
     triggered_messages = []
